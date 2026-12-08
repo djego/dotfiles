@@ -128,10 +128,20 @@ return {
         },
       })
 
-      -- Detecta el tema del sistema macOS y aplica Mocha (dark) o Latte (light)
+      -- Detecta el tema del sistema y aplica Mocha (dark) o Latte (light).
+      -- macOS: AppleInterfaceStyle. Linux: color-scheme de gsettings; sin
+      -- preferencia explícita ('default') usa Mocha, como kitty/theme.conf.
+      local is_mac = vim.fn.has("mac") == 1
       local function get_system_flavor()
-        local result = vim.fn.system("defaults read -g AppleInterfaceStyle 2>/dev/null"):gsub("%s+", "")
-        return result == "Dark" and "mocha" or "latte"
+        if is_mac then
+          local result = vim.fn.system("defaults read -g AppleInterfaceStyle 2>/dev/null"):gsub("%s+", "")
+          return result == "Dark" and "mocha" or "latte"
+        end
+        if vim.fn.executable("gsettings") == 1 then
+          local scheme = vim.fn.system("gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null")
+          if scheme:find("prefer%-light") then return "latte" end
+        end
+        return "mocha"
       end
 
       local function apply_theme()
