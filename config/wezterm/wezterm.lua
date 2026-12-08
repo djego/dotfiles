@@ -16,7 +16,7 @@ config.color_schemes = {
   ["Catppuccin Mocha"] = scheme,
 }
 
-config.font = wezterm.font("CommitMono Nerd Font Mono")
+config.font = wezterm.font("JetBrainsMono Nerd Font")
 config.font_size = 14
 config.enable_tab_bar = true
 config.use_fancy_tab_bar = false
